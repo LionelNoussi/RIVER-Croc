@@ -1,3 +1,93 @@
+# RIVER-Croc — RISC-V SoC with DMA and SPI
+
+RIVER-Croc is an extension of the open-source Croc RISC-V SoC,
+developed as a two-person project for the VLSI 2 course at
+ETH Zurich in Spring 2025.
+
+We extended the SoC with a custom DMA controller and an SPI
+peripheral, including the corresponding bare-metal C libraries.
+The project covered RTL design, software development, system-level
+verification, synthesis and physical implementation.
+
+Our design was selected for fabrication as one of the top five
+projects in the course.
+
+## Contributions
+
+I (Lionel Noussi) was responsible for the DMA controller and its
+software interface, while my teammate developed the SPI peripheral.
+We worked together on system integration, verification and
+physical implementation.
+
+### DMA controller
+
+The DMA controller was designed in SystemVerilog and integrated
+into the existing OBI-based interconnect.
+
+Its main features are:
+
+- Independent receive and transmit state machines connected
+  through a FIFO.
+- Byte and word transfers with configurable address increments.
+- Conditional transfers based on memory-mapped peripheral
+  status registers, allowing communication with UART and SPI
+  peripherals without continuous CPU intervention.
+- Configurable source and destination addresses and register offsets.
+- Interrupt generation, transfer cancellation and status reporting.
+- Memory-to-memory and peripheral-to-memory transfers, as well
+  as transfers from memory to peripherals.
+
+### Bare-metal software
+
+I developed a C library that abstracts the DMA controller's
+memory-mapped register interface.
+
+The library provides:
+
+- General-purpose DMA configuration and control.
+- UART and SPI read/write functions.
+- DMA-assisted `memcpy` and `memset` operations.
+- Interrupt configuration through RISC-V control and status
+  registers.
+- Transfer status and completion monitoring.
+
+We also adapted the existing software environment to support
+the extended SoC.
+
+## Implementation
+
+| Component | Source |
+|---|---|
+| DMA controller | [`dma.sv`](rtl/dma/dma.sv) |
+| DMA configuration | [`dma_pkg.sv`](rtl/dma/dma_pkg.sv) |
+| DMA FIFO | [`dma_fifo_buffer.sv`](rtl/dma/dma_fifo_buffer.sv) |
+| Interrupt handling | [`dma_interrupt_handler.sv`](rtl/dma/dma_interrupt_handler.sv) |
+| C driver | [`dma.c`](sw/lib/src/dma.c) |
+| C API and register definitions | [`dma.h`](sw/lib/inc/dma.h) |
+| SPI peripheral | [`rtl/spi/`](rtl/spi/) |
+| SoC testbench | [`tb_croc_soc.sv`](rtl/tb_croc_soc.sv) |
+| Software build system | [`sw/Makefile`](sw/Makefile) |
+
+## Verification and physical implementation
+
+We verified the hardware and software together using Verilator,
+SystemVerilog testbenches and bare-metal C test programs.
+
+The project was taken through synthesis, floorplanning,
+placement, routing and DRC/LVS checks.
+
+## Upstream project
+
+RIVER-Croc builds on Croc, an educational RISC-V SoC developed
+as part of the PULP project at ETH Zurich and the University
+of Bologna.
+
+The original Croc documentation, including architecture,
+toolchain setup, simulation and physical implementation
+instructions, is retained below.
+
+---
+
 # Croc System-on-Chip
 
 A simple SoC for education using PULP IPs. Croc includes all scripts necessary to produce a nearly finished chip in [IHPs open-source 130nm technology](https://github.com/IHP-GmbH/IHP-Open-PDK/tree/main).
